@@ -1,7 +1,7 @@
 """Post hoc review analyses on the frozen panels. Run after analyse.py.
 The event definition, sampled calendars and all original estimates are unchanged.
 """
-from analyse import Calendar, df, order, weights, gen, indicator, within, D, T
+from analyse import Calendar, df, order, weights, gen, indicator, within, allocate, D, T
 import hashlib
 import numpy as np
 import pandas as pd
@@ -107,10 +107,21 @@ def transfer():
     # Later blocks never inform the choice. A decision label matures after both weeks reach age 40.
     tr=pd.read_csv(T/'transitions.csv',dtype={'region':str})
     out=[]
-    for index,tag in enumerate(['HHS2022','later_seen','later_unseen','CH21all']):
-        f=group(tag).merge(tr[['sample','region','week_end','pnear','pflag']],on=['sample','week_end','region'],validate='one_to_one')
+    for index,tag in enumerate(['HHS2022','later_seen','later_unseen','CH21all','HHS_flu_2022']):
+        if tag=='HHS_flu_2022':
+            f=pd.read_csv(D/'revision/flu_daily.csv',dtype={'region':str}).sort_values(['week_end','region']).reset_index(drop=True)
+            keys=['week_end','region','first_release']
+            assert f[keys].equals(group('HHS2022')[keys])
+            y,a,b=[indicator(f['X'+k],f['Z'+k]) for k in ('R','0','3')]
+            err0,err3,_=within(y,a,b)
+            _,selection,_=allocate(f,f.X0.to_numpy(),f.Z0.to_numpy(),a,b,err0,err3)
+            f['pflag']=selection[1]
+            f['pnear']=selection[3]
+            index=0  # Same evaluation dates and bootstrap blocks as US COVID-19.
+        else:
+            f=group(tag).merge(tr[['sample','region','week_end','pnear','pflag']],on=['sample','week_end','region'],validate='one_to_one')
         dates=pd.to_datetime(f.week_end)
-        start=sorted(f.week_end.unique())[26 if tag=='HHS2022' else (52 if tag.startswith('later') else 25)]
+        start=sorted(f.week_end.unique())[26 if tag in ('HHS2022','HHS_flu_2022') else (52 if tag.startswith('later') else 25)]
         ev=f.week_end>=start
         day=pd.to_datetime(f.first_release[ev]).min()
         old=(~ev)&(dates+pd.Timedelta(days=40)<day)

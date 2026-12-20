@@ -1,6 +1,6 @@
 # Rechecking weekly hospitalization trends
 
-Python and R code for *Revision direction and review priorities in weekly hospitalization reports* (manuscript v4.2).
+Python and R code for *Revision direction and local review priorities in weekly hospitalization reports* (manuscript v4.2).
 
 A weekly decline can disappear when the current count rises. It can also emerge when a previously reported count falls. The analysis follows **both weeks** across releases. It compares reviewing every record with choosing records under the same weekly quota.
 
@@ -54,6 +54,6 @@ The main series come from the [Robert Koch Institute](https://github.com/robert-
 
 ## Additional analyses
 
-With the confidential analysis inputs, the standard run also evaluates count strata, changes in their composition, substitutions of each weekly count, chronological priority selection and model comparisons using common update dates. The reviewer package contains these derived inputs and the expected outputs. The public example requires no research data.
+With the confidential analysis inputs, the standard run also evaluates count strata, changes in their composition, substitutions of each weekly count, chronological priority selection for COVID-19 and US influenza and model comparisons using common update dates. The reviewer package contains these derived inputs and the expected outputs. The public example requires no research data.
 
 To refit the annual and per-reading comparisons from the reviewer package, run `python -B code/annual_models.py` there using the same R packages as for `refit_models.py`. The two commands support the same optional `--cache` and `--work-dir` arguments on Windows. The annual comparison holds training dates and update frequency fixed across three methods. The per-reading comparison estimates the delay distribution and the ratio on the same complete histories at each day-3 reading.
