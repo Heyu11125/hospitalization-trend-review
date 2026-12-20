@@ -288,21 +288,21 @@ def figureS10():
         ax.tick_params(axis='x',length=1.6,width=.35)
         g.t(x+27.55,8.9,f'{year}   ·   {sum(h.gain==1)} corrected, {sum(h.gain==-1)} new',6.7,ink,True,'center')
     g.t(94.5,42.4,'ISO week of the year',6.6,ink,False,'center')
-    g.title(1,50,'b','Seasonal comparison')
+    g.title(1,50,'b','Errors in development states')
     g.title(58.5,50,'c','Previous week count')
     g.title(115.7,50,'d','Change between full periods')
-    g.sym(10,55.4,'Development',sea,'o',3.8)
-    g.sym(34.7,55.4,'Held out',blue,'s',3.7,True)
-    sc=tab('season')
+    g.sym(12,55.4,'Day 0',orange,'o',3.8)
+    g.sym(32,55.4,'Day 3',blue,'s',3.7,True)
+    sc=tab('season').query('n==360').sort_values('year')
     ax=g.ax(11,61,40,28.5)
     axes_fmt(ax)
-    for i,(n,col,m) in enumerate([(360,sea,'o'),(120,blue,'s')]):
-        h=sc[sc.n==n].sort_values('year')
-        xx=np.arange(3)+(-.07 if i==0 else .07)
-        ax.plot(xx,h.gain,c=col,lw=.8,ls='--' if i else '-')
-        for v,(_,r) in zip(xx,h.iterrows()):whisk(ax,v,r.gain,r.gain_lo,r.gain_hi,col,m,3.7,True,i==1)
-    ax.set(xlim=(-.37,2.37),ylim=(-.4,24),xticks=[0,1,2],xticklabels=['2024','2025','2026'],yticks=np.arange(0,25,6))
-    ax.set_ylabel('Reduction (pp)')
+    for i,(col,c,m) in enumerate([('day0',orange,'o'),('day3',blue,'s')]):
+        ax.plot(range(3),sc[col],color=c,marker=m,lw=.9,ms=3.9,mew=.8,
+                markerfacecolor=white if i else c,ls='--' if i else '-')
+        for j,v in enumerate(sc[col]):
+            txt(ax,j,v+10 if not i else v-10,str(v),c,6.2,True)
+    ax.set(xlim=(-.37,2.37),ylim=(0,118),xticks=[0,1,2],xticklabels=sc.year.astype(str),yticks=[0,25,50,75,100])
+    ax.set_ylabel('Errors per 360 comparisons')
     ax.set_xlabel('Weeks 16–45')
     ax=g.ax(69.2,61,40,28.5)
     axes_fmt(ax)
@@ -900,9 +900,9 @@ def figureS9():
 
 def figure3():
     """Pair the two streams. Keep changes in window distinct from changes in origin."""
-    g=Chart(126)
-    g.title(1,3,'a','Same Sunday targets, different starting days')
-    g.title(94,3,'b','Same first-read rule, different week endings')
+    g=Chart(171)
+    g.title(1,3,'a','US admissions by day of first reading')
+    g.title(94,3,'b','US admissions by week ending')
     g.sym(23,10,'COVID-19',blue,'o',4.2)
     g.sym(54,10,'Influenza',plum,'D',4.0)
     g.t(140.5,10,'51 matched weeks per ending',6.4,muted,ha='center')
@@ -952,6 +952,27 @@ def figure3():
         single(a,r.covid_share,i,blue,'o',4.15,zorder=5)
         whisk(b,r.gap_share,i,r.gap_share_lo,r.gap_share_hi,blue,'s',3.25)
         g.t(182,79.5+(i+.53)*36.4/7,num(r.gap_share,2),6.45,ink,True,'right')
+    # A common scale for the two disjoint groups of German states.
+    annual=tab('season').sort_values('year')
+    for j,(n,c,m,desc) in enumerate([(360,sea,'o','German development states'),(120,blue,'s','German held-out states')]):
+        x=1+93*j
+        g.title(x,132,'ef'[j],desc)
+        g.t(x+87.5,132,f'{n} comparisons per year',6.05,muted,ha='right')
+        g.t(x+87.5,138,'Gain (pp)',6.05,muted,ha='right')
+        h=annual[annual.n.eq(n)]
+        assert h.year.tolist()==[2024,2025,2026] and (h.gain_B==2000).all()
+        assert np.allclose(100*(h.day0-h.day3)/n,h.gain)
+        ax=g.ax(x+13,137.5,60,22.2)
+        axes_fmt(ax,False,True,'b')
+        ycats(ax,h.year.astype(str))
+        ax.set_xlim(-.6,24)
+        ax.set_xticks([0,4,8,12,16,20,24])
+        ax.set_xlabel('Reduction in disagreement (percentage points)')
+        ax.axvline(0,lw=.6,color=axis)
+        for i,row in enumerate(h.itertuples()):
+            ax.plot([0,row.gain],[i,i],c=shade(c,.19),lw=3.4,zorder=1,solid_capstyle='butt')
+            whisk(ax,row.gain,i,row.gain_lo,row.gain_hi,c,m,4.4,False,j==1,.92)
+            g.t(x+87.5,137.5+(i+.53)*7.4,num(row.gain,2),7,c,True,'right')
     g.save('Fig3')
 
 def figureS11():
