@@ -349,8 +349,8 @@ def ribbon(ax,l,u,r,v,h,color):
     ax.add_patch(PathPatch(MplPath(pts,codes),facecolor=color,edgecolor='none'))
 def figure4():
     g=Chart(118)
-    g.title(1,2.8,'a','Outcomes of the 288 initial US errors')
-    g.title(96,2.8,'b','US errors under alternative review rules')
+    g.title(1,2.8,'a','Outcomes of 288 initial US COVID-19 errors')
+    g.title(96,2.8,'b','US COVID-19 errors by review rule')
     us=main_data().query('sample=="HHS2022"').iloc[0]
     a=alloc()
     u=a.query('sample=="HHS2022"').iloc[0]
@@ -396,7 +396,7 @@ def figure4():
         ax=g.ax(x,72.4,44,31.6)
         g.title(x-3.6,64,letter,head)
         g.t(x+19.5,68.3,'Different workloads' if j==0 else 'Same weekly quota',6.15,muted,False,'center')
-        ycats(ax,key if j==0 else ['']*6)
+        ycats(ax,['US COVID-19' if k=='US 2022' else k for k in key] if j==0 else ['']*6)
         axes_fmt(ax,False,False,'b')
         ax.set_xticks([-10,-5,0,5,10])
         ax.set_xlim(-10.5,10.5)
@@ -410,13 +410,18 @@ def figure4():
 rule_colors={'now':'#C8D3DD','day3':'#448AB7','day7':'#234C77','declines':'#5ABBAC','ratio0':'#F3C36B','ratio3':'#C86638','closest':'#8663AE'}
 def figure5():
     frames=pd.read_csv(root/'tables/S24_maps.csv.gz')
-    frame=frames[frames.menu=='ratios']
+    frame=frames[frames.menu=='plus_closest']
     g=Chart(141.5)
-    for x,rule,label in [(3,'now','Day 0'),(26,'day3','Day 3'),(48,'day7','Day 7'),(70,'declines','Declines only'),
-                          (103,'ratio0','Rolling day 0'),(136,'ratio3','Rolling day 3')]:
+    # Legend order is also the deterministic tie order used in loss_maps.py.
+    legend=[(3,'now','Day 0'),(22,'day3','Day 3'),(41,'day7','Day 7'),
+            (60,'declines','Declines only'),(90,'ratio0','Rolling day 0'),
+            (121,'ratio3','Rolling day 3'),(152,'closest','Closest first')]
+    assert [k for _,k,_ in legend]==list(rule_colors)
+    for x,rule,label in legend:
         g.sym(x,3.2,label,rule_colors[rule],'s',5.1)
-    for j,(tag,which) in enumerate(zip(order[2:],['Germany 2025–26, development','Germany 2025–26, held out','United States 2022','Switzerland 2021'])):
+    for j,(tag,which) in enumerate(zip(order[2:],['Germany 2025–26, development','Germany 2025–26, held out','US COVID-19, 2022','Switzerland, 2021'])):
         panel=filter_tag(frame,tag)
+        assert len(panel)==81**2 and set(panel.best)<=set(rule_colors)
         col=j%2
         row=j//2
         x,y=16.4+86.1*col,15.5+51.7*row
@@ -424,10 +429,10 @@ def figure5():
         g.t(x+72.2,y-5.5,f'n = {int(panel.n.iloc[0]):,}',6.55,muted,False,'right')
         ax=g.ax(x,y,72,39.5)
         axes_fmt(ax,False,False,'lb')
-        codes=list(rule_colors)[:-1]
+        codes=list(rule_colors)
         # Use exact straight-edge clipping of the loss planes inside the cost rectangle.
         # Draw shapes on a log x axis by sampling the line segments before conversion.
-        comp=tab('S24_components').query('menu=="ratios" and sample==@tag').set_index('rule')
+        comp=tab('S24_components').query('menu=="plus_closest" and sample==@tag').set_index('rule')
         mat=comp.loc[codes,['FP','FN','total_days']].to_numpy()
         for i,rule in enumerate(codes):
             pts=[(.25,0),(4,0),(4,.04),(.25,.04)]
@@ -461,12 +466,12 @@ def figure5():
         single(ax,1,.02,white,'D',5.5,ink,zorder=4)
     g.t(1.8,60.8,'Delay cost per region-day (false-decline units)',6.75,ink,False,'center',rotation=90)
     g.t(95,114.6,'Cost of a missed decline relative to a false decline',6.8,ha='center')
-    g.sym(15.6,122.2,'Interval for the two lowest losses includes zero difference',ink,'o',1.7,False,6.25)
+    g.sym(15.6,122.2,'95% interval for the loss difference includes zero',ink,'o',1.7,False,6.25)
     g.sym(110.1,122.2,'Equal error costs and daily cost of 0.02',ink,'D',4.2,True,6.25)
     g.t(2,129,'Largest share of the 6,561 cost settings by panel',6.4,ink,True)
     for j,k in enumerate(order[2:]):
         s=filter_tag(frame,k).best.value_counts()
-        desc={'ratio0':'Rolling day 0','declines':'Declines only','day3':'Day 3','day7':'Day 7','now':'Day 0','ratio3':'Rolling day 3'}[s.index[0]]
+        desc={'ratio0':'Rolling day 0','declines':'Declines only','day3':'Day 3','day7':'Day 7','now':'Day 0','ratio3':'Rolling day 3','closest':'Closest first'}[s.index[0]]
         g.t(2+j*45.3,135.5,'abcd'[j]+'   '+desc+'   '+num(100*s.iloc[0]/6561,1)+'%',6.45,ink)
     g.save('Fig5')
 

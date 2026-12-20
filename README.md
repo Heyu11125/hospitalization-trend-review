@@ -2,7 +2,9 @@
 
 Python and R code for *Revision direction and local review priorities in weekly hospitalization reports* (manuscript v4.2).
 
-A weekly decline can disappear when the current count rises. It can also emerge when a previously reported count falls. The analysis follows **both weeks** across releases. It compares reviewing every record with choosing records under the same weekly quota.
+A weekly decline can disappear when the current count rises. It can also emerge when a previously reported count falls. The analysis follows **both weeks** across releases. We compare two ways to allocate the same number of reviews. One prioritizes apparent declines. The other prioritizes reports closest to the threshold. The weekly quota can track the number of apparent declines or cover a fixed share of reports.
+
+For Figure 5 and Table S13, select the seven strategies in `plus_closest` from the outputs of [loss_maps.py](code/loss_maps.py) and [revision.py](code/revision.py). The cost grid varies the price of a missed decline and the cost of waiting. The resampling analysis holds both prices fixed and reselects the lowest-loss strategy in each draw.
 
 ## Try a four-record example
 

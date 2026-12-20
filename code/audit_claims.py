@@ -68,9 +68,17 @@ check('Reference stability',t('sensitivity').query('reference=="60" and threshol
 check('Fig. S10',t('season').query('n==360').gain,[16.94,9.44,2.78])
 check('Fig. 4 exchange',t('exchange').query('sample=="HHS2022"')[['slots','net']],[[273,111],[273,34],[440,55]])
 check('Fig. 4 yields',t('directions').query('sample=="HHS2022"').yield_per_100,[12.48,8.90])
-p=pd.read_csv(home/'tables/S24_maps.csv.gz').query('menu=="ratios" and miss_cost==1 and day_cost==0.02').iloc[2:]
+p=pd.read_csv(home/'tables/S24_maps.csv.gz').query('menu=="plus_closest" and miss_cost==1 and day_cost==0.02').iloc[2:]
 assert p.best.tolist()==['ratio0','declines','day3','declines'] and p.includes_zero.sum()==3
 check('Fig. 5',p.n,[1164,388,1050,494])
+assert p.second.tolist()==['declines','closest','closest','ratio3']
+assert m('3').iloc[4,0]=='US COVID-19'
+cap=t('capacity').query('sample=="later_seen" and capacity in [25,75]')
+check('Fixed review shares',cap[['slots','near_flag','near_flag_lo','near_flag_hi']],
+      [[291,-1.49,-2.54,-.47],[873,.29,.05,.61]])
+longref=t('S33_references').query('reference=="120"')
+assert len(longref)==6 and (longref.gain>0).all()
+check('120-day reference',longref.difference.abs().max(),.56)
 check('Fig. S1',t('week_endings').query('sample=="HHS2022" and weekday in ["Mon","Sun"]')[['correct_fp','correct_fn']],[[108,66],[92,173]])
 check('Fig. S2',t('sensitivity').query('reference!="same" and threshold==10 and sample=="later_seen"').gain,[7.45,7.27,7.27])
 check('Fig. S3',t('capacity').query('sample=="HHS2022" and capacity==30')[['near','flag','random']],[3.58,7.34,8.11])
@@ -117,9 +125,14 @@ for j,a in t('S36_common').iterrows():
     row=m('S12').iloc[j]
     check('Table S12',[a.n,a.k,a.fp,a.fn,a.errors,*interval(a,'risk')],numbers(row.iloc[[1,2,4,5,6]]))
     check('Table S12 loss',interval(a,'loss'),numbers([row.iloc[7]]),.000501)
-st=t('S38_stability').query("menu=='ratios'")
+st=t('S38_stability').query("menu=='plus_closest'")
+assert len(m('S13'))==28
+printed_rules={'now':'Raw 0','day3':'Raw 3','day7':'Raw 7','declines':'Declines','ratio0':'Ratio 0','ratio3':'Ratio 3','closest':'Closest'}
+us=st.query('sample=="HHS2022" and method=="L4"').set_index('rule')
+check('US cost grid',us.loc[['day3','closest','declines'],'grid_best'],[3204,1425,1139])
 for j,(tag,grp) in enumerate(st[~st['sample'].isin(['seen','unseen'])].groupby(['sample','rule'],sort=False)):
     a=grp.set_index('method')
+    assert m('S13').iloc[j,1]==printed_rules[tag[1]]
     check('Table S13',[a.grid_best.iloc[0]/65.61,*list(a.loc[['L2','L4','L8','region','quarter'],'share']*100)],numbers(m('S13').iloc[j,2:]),.05001)
 diag=t('S37_diagnostic')
 for j,(_,a) in enumerate(diag.query("k=='3'").iterrows()):
