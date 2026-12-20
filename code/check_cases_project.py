@@ -106,6 +106,7 @@ def portable():
 
 
 def raw_checks(project, locations, cases):
+    excerpts=[]
     groups = defaultdict(list)
     for r in locations:
         groups[r['source']].append(r)
@@ -153,6 +154,7 @@ def raw_checks(project, locations, cases):
         for r in group:
             state, end = r['state'], r['end_of_week']
             days = [(date.fromisoformat(end)-timedelta(days=i)).isoformat() for i in range(7)]
+            details=[]
             if arc == 'HHS':
                 limit = int(r['cutoff'].replace('-',''))
                 number = 0
@@ -161,17 +163,45 @@ def raw_checks(project, locations, cases):
                                v['time_value'] == int(d.replace('-','')) and v['issue'] <= limit),
                               key=lambda v: v['issue'])
                     number += hit['value']
+                    details.append((d,str(hit['issue']),hit['value']))
             elif arc == 'FOPH':
                 number = sum(data[state,d] for d in days)
+                details=[(d,r['version'],data[state,d]) for d in days]
             elif arc == 'KIT':
                 number = data['DE-'+REGIONS[int(state)],end]
             else:
                 number = data[state,end]
             require(number == int(r['recorded']), r['case']+' '+r['value']+' archived count')
             observed[r['case']][r['value']] = number
+            if r['case'].startswith('R'):
+                for day,version,val in details or [(end,r['version'],number)]:
+                    excerpts.append(dict(case=r['case'],value=r['value'],archive=arc,region=state,date=day,
+                        version=version,reported=int(val),cutoff=r['cutoff'],manifest_sha256=checksum))
     for cid, row in cases.items():
         require(flags(observed[cid]) == flags(row), cid+' archived classifications')
-    print('Source checks passed for',len(groups),'local files. All payload hashes, counts and flags match.')
+    return sorted(excerpts,key=lambda x:(x['case'],x['value'],x['date'])),len(groups)
+
+def check_excerpt(locations, observed=None):
+    rows=read_csv('data/context/random_source_fields.csv')
+    expected={(r['case'],r['value']):r for r in locations if r['case'].startswith('R')}
+    sums=Counter()
+    seen=set()
+    for r in rows:
+        k=r['case'],r['value']
+        src=expected[k]
+        assert (k,r['date']) not in seen
+        seen.add((k,r['date']))
+        for name in ('archive','cutoff','manifest_sha256'): require(r[name]==src[name],str(k))
+        require(r['region']==src['state'],str(k))
+        require(src['start_of_week']<=r['date']<=src['end_of_week'],str(k))
+        sums[k]+=int(r['reported'])
+    require(len(rows)==108 and len(sums)==len(expected)==36,'Excerpt size')
+    for k,v in expected.items(): require(sums[k]==int(v['recorded']),str(k))
+    if observed is not None:
+        require(rows==[{k:str(v) for k,v in x.items()}for x in observed], 'Raw extract mismatch')
+    print('Six random cases: checked 108 source fields against 36 weekly totals.')
+
+
 
 
 if __name__ == '__main__':
@@ -180,4 +210,8 @@ if __name__ == '__main__':
     opts = parser.parse_args()
     sources, items = portable()
     if opts.project:
-        raw_checks(opts.project.resolve(), sources, items)
+        observed,nfiles=raw_checks(opts.project.resolve(), sources, items)
+        check_excerpt(sources,observed)
+        print('Source checks passed for',nfiles,'dated files. All payload hashes, counts and flags match.')
+    else:
+        check_excerpt(sources)

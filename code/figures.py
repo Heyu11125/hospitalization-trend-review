@@ -209,10 +209,10 @@ def figure2():
         g.t(xpos+25.5,59.6,(f'{len(d):,} corrections' if len(d)==len(s) else f'{len(d):,} of {len(s):,} corrections shown'),6.1,muted,False,'center')
     g.title(1,67,'b','Revision to the current week')
     g.title(109,67,'c','Reduction in disagreement')
-    g.sym(40.3,73.4,'Lower',orange)
-    g.sym(60.6,73.4,'Unchanged',grid)
-    g.sym(85,73.4,'Higher',sea)
-    ax=g.ax(31.5,78.2,69.7,29.5)
+    g.t(50.3,73.4,'Share of region-weeks',6.3,ink,False,'center')
+    for x,name,col in [(76,'Lower',orange),(89,'Same',muted),(102,'Higher',sea)]:
+        g.t(x,73.4,name,6.25,col,True,'center')
+    ax=g.ax(31.5,78.2,38.1,29.5)
     axes_fmt(ax,False,False,'b')
     ycats(ax,key)
     ax.set_xlim(0,100)
@@ -221,10 +221,10 @@ def figure2():
     for i,k in enumerate(order):
         z=rev.loc[k]
         x=0
-        for c,col in [('lower_x',orange),('same_x',grid),('higher_x',sea)]:
+        for c,col,xc in [('lower_x',orange,76),('same_x',grid,89),('higher_x',sea,102)]:
             v=z[c]/z.n*100
             ax.barh(i,v,left=x,color=col,height=.68,linewidth=0)
-            if v>=12:txt(ax,x+v/2,i,num(v),ink if col==grid else white,6.05)
+            g.t(xc,78.2+(i+.53)*29.5/6,f'{int(z[c]):,}',6.4,ink if col==grid else col,False,'center')
             x+=v
     ax=g.ax(113.5,78.2,64.5,29.5)
     axes_fmt(ax,False,True,'b')
@@ -398,8 +398,8 @@ def figure4():
         g.t(x+19.5,68.3,'Different workloads' if j==0 else 'Same weekly quota',6.15,muted,False,'center')
         ycats(ax,key if j==0 else ['']*6)
         axes_fmt(ax,False,False,'b')
-        ax.set_xticks([[-2,0,2,4,6,8,10],[-10,-8,-6,-4,-2,0,2],[-6,-4,-2,0,2,4,6]][j])
-        ax.set_xlim([(-2.2,10.2),(-10.2,2.2),(-6.2,6.2)][j])
+        ax.set_xticks([-10,-5,0,5,10])
+        ax.set_xlim(-10.5,10.5)
         ax.axvline(0,lw=.55,c=axis,ls='--')
         for i,z in a.iterrows():
             ax.axhline(i,lw=.3,c=pale,zorder=0)

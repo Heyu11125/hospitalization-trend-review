@@ -1,6 +1,6 @@
 # Rechecking weekly hospitalization trends
 
-Python and R code for *How reporting schedules shape the value of rechecking weekly hospitalization trends* (manuscript v4.2).
+Python and R code for *Revision direction and review priorities in weekly hospitalization reports* (manuscript v4.2).
 
 A weekly decline can disappear when the current count rises. It can also emerge when a previously reported count falls. The analysis follows **both weeks** across releases. It compares reviewing every record with choosing records under the same weekly quota.
 
@@ -28,7 +28,7 @@ The decline indicator is one when `Z > 0` and `10 * X <= 9 * Z`. All other pairs
 
 ## Study workflow
 
-The 34 scripts in [code](code) match the study scripts supplied for peer review. This public repository includes the software and example. The separate replication package contains the dated analysis panels, frozen estimates, protocol files, expected results and detailed instructions. A fresh download of a surveillance series may reflect later revisions.
+The 37 scripts in [code](code) match the study scripts supplied for peer review. This public repository includes the software and example. The separate replication package contains the dated analysis panels, frozen estimates, protocol files, expected results and detailed instructions. A fresh download of a surveillance series may reflect later revisions.
 
 | Task | Start here |
 | --- | --- |
@@ -50,3 +50,10 @@ See `REPRODUCE.md` in that package for the optional refits and source reconstruc
 ## Sources and reuse
 
 The main series come from the [Robert Koch Institute](https://github.com/robert-koch-institut/COVID-19-Hospitalisierungen_in_Deutschland), [US HHS via Delphi COVIDcast](https://cmu-delphi.github.io/delphi-epidata/api/covidcast-signals/hhs.html) and [Swiss Federal Office of Public Health](https://opendata.swiss/en/dataset/covid-19-schweiz). The [MIT license](LICENSE) covers the authors’ software and accompanying code documentation. Source data, third-party software and the manuscript retain their own terms. Please cite the repository URL and commit when reporting results based on this code.
+
+
+## Additional analyses
+
+With the confidential analysis inputs, the standard run also evaluates count strata, changes in their composition, substitutions of each weekly count, chronological priority selection and model comparisons using common update dates. The reviewer package contains these derived inputs and the expected outputs. The public example requires no research data.
+
+To refit the annual and per-reading comparisons from the reviewer package, run `python -B code/annual_models.py` there using the same R packages as for `refit_models.py`. The two commands support the same optional `--cache` and `--work-dir` arguments on Windows. The annual comparison holds training dates and update frequency fixed across three methods. The per-reading comparison estimates the delay distribution and the ratio on the same complete histories at each day-3 reading.

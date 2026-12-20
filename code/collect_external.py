@@ -6,7 +6,7 @@ from pathlib import Path
 import urllib.request, urllib.error, hashlib, json, gzip, time, sys,datetime
 from concurrent.futures import ThreadPoolExecutor
 ROOT=Path(__file__).resolve().parents[1]
-WORK=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT.parents[1]/'tmp/nature_work/source'
+WORK=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT/'source_cache'
 WORK.mkdir(exist_ok=True,parents=True)
 FOLDER=WORK/'HHS_flu'
 FOLDER.mkdir(exist_ok=True)

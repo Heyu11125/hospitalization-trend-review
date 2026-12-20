@@ -41,7 +41,7 @@ def main():
     check_inputs()
     if not args.check_only:
         for step in ['analyse.py','extension.py','boundaries.py','followup.py','paired_streams.py','composition.py',
-                     'rolling.py','official.py','staged.py --choose','staged.py','multiplicity.py','loss_maps.py','historical_checks.py','revision.py','review_value.py','support.py']:
+                     'rolling.py','official.py','staged.py --choose','staged.py','multiplicity.py','loss_maps.py','historical_checks.py','revision.py','review_value.py','support.py','robustness.py']:
             run(step)
     run('verify.py'+(' --R' if args.R else ''))
     run('check_cases_project.py')

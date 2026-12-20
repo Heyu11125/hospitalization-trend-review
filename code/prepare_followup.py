@@ -4,7 +4,7 @@ This never scores the new outcomes. All original files remain unchanged.
 """
 from rebuild_archives import *
 import shutil
-cache=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else ROOT/'tmp/nature_work/source'
+cache=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else ROOT/'source_cache'
 target=OUT/'external'
 target.mkdir(exist_ok=True)
 full=pd.read_csv(OUT/'panel.csv',dtype={'region':str})

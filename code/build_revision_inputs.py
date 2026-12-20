@@ -10,7 +10,7 @@ from functools import lru_cache
 from collections import defaultdict
 HERE=Path(__file__).resolve().parents[1]
 P=Path(sys.argv[1]).resolve()
-CACHE=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else P/'tmp/nature_work/source'
+CACHE=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else P/'source_cache'
 D=HERE/'data'
 V=D/'revision'
 V.mkdir(parents=True,exist_ok=True)
