@@ -8,6 +8,8 @@ __pycache__/
 /editorial/
 *.zip
 *.csv
+!/code_v6/figures/alt_text.csv
+!/code_v6/figures/parameters.csv
 *.xlsx
 *.docx
 *.pdf
