@@ -1,0 +1,7 @@
+step,when,title,action,check
+1,Day 0,Read the report,Is this week (X) at least 10% below last week (Z)?,44 region-weeks by hand
+2,Day 0,Rank by distance to the threshold,P ranks declines first. C ranks all reports together.,against random order
+3,Day 0,Fill the quota,Hold top reports 3 days. Send the rest.,"25%, 50%, 75%"
+4,Day 3,Recheck,Late records can change counts and decisions.,one-day delay for all
+5,Day 40,Judge every report,Compare each decision with day-40 counts.,references at 28 to 120 days
+6,After day 40,Choose the rule,Keep the rule with fewer errors.,later weeks in five series

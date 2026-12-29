@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the added tables and all figures except Fig. 2.
+# Rebuild the added tables and all 20 figures.
 # Usage: bash code_v6/run_all.sh ROOT OUT
 #   ROOT  folder with data/ and tables/ (see README, "Data")
 #   OUT   new or empty output folder
@@ -25,7 +25,7 @@ job quarters python3 -B "$code/v51_n10_quarters.py" "$code" "$work" "$res" "$res
 job block_lengths python3 -B "$code/v51_n11_block_length.py" "$code" "$work" "$res" "$res/added_adjusted_p_values.csv" & pids+=($!)
 job rules_python python3 -B "$code/v51_rules_first.py" "$res/rule_input.csv" "$res" & pids+=($!)
 job rules_r Rscript --vanilla "$code/v51_rules_second.R" "$res/rule_input.csv" "$res" & pids+=($!)
-job figures python3 -B "$here/figures/run_all.py" --tables "$root/tables" --panel "$root/data/panel.csv" --new "$res" --out "$out/figures" & pids+=($!)
+job figures Rscript --vanilla "$here/figures_r/run_all.R" --tables "$root/tables" --panel "$root/data/panel.csv" --new "$res" --out "$out/figures" & pids+=($!)
 finish "${pids[@]}"
 job compare python3 -B "$code/v51_compare.py" "$res" "$res" --input "$res/rule_input.csv"
 if [[ -d "$root/expected" ]]; then python3 -B "$here/check_results.py" "$res" "$root/expected"; fi
