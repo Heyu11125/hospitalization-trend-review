@@ -1,2 +1,0 @@
-hub_start,hub_end,benchmark_r,benchmark_delay,threshold,age,bin_step,bin_count,symbols,week_first,week_last,indicator,ci_level,per_count,year_short,first_day,recheck_day,last_day,ratio_cut,reference_day,quota_low,quota_mid,quota_high
-2021-11-21,2024-03-31,1,0.02,10,40,0.05,9,25,16,45,COVID-19,95,100,24,0,3,7,0.90,40,25,50,75
